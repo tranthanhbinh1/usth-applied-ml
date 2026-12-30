@@ -1,0 +1,4 @@
+output_dir: data/features
+ngram_max: 2
+sublinear_tf: true
+min_df: 1

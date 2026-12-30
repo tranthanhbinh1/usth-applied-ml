@@ -19,3 +19,36 @@ Unzip the supplied DVC remote folder, then point this clone at it. The path stay
 uv run dvc remote add --local -d storage /absolute/path/to/usth-applied-ml-dvc-remote
 uv run dvc pull
 ```
+
+## Start MLflow
+
+```bash
+uv run mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns --no-serve-artifacts --port 5000
+```
+
+Open <http://127.0.0.1:5000>. This step is optional: if the server is unreachable, runs are written directly to the same `mlflow.db`, and appear in the UI the next time it starts. Set `MLFLOW_TRACKING_URI` to use another server.
+
+## Rebuild the models
+
+```bash
+uv run dvc repro
+```
+
+After `dvc pull`, every stage matches `dvc.lock`, so this skips the work. Use `uv run dvc repro --force` to retrain everything from the raw data.
+
+## Run experiments
+
+```bash
+uv run python src/train.py model=logreg model.C=5
+uv run python src/train.py --multirun model=logreg model.C=0.5,2,8
+uv run dvc exp run -S 'conf/model/logreg.yaml:C=5' evaluate@logreg
+uv run dvc metrics show
+```
+
+The first two train on the current features and save under `outputs/` or `multirun/`. They never overwrite the pipeline's models.
+
+## Tests
+
+```bash
+uv run pytest
+```
