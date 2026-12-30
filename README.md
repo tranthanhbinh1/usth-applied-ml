@@ -20,6 +20,15 @@ uv run dvc remote add --local -d storage /absolute/path/to/usth-applied-ml-dvc-r
 uv run dvc pull
 ```
 
+## Switch between data versions
+
+`data-v1` is the original dataset (2,225 articles). `data-v2` drops 101 repeated articles (2,124 left) and was created with `uv run python src/deduplicate.py`.
+
+```bash
+git checkout data-v1 && uv run dvc checkout data/raw/bbc-text.csv.dvc
+git checkout main && uv run dvc checkout
+```
+
 ## Start MLflow
 
 ```bash
