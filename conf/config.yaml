@@ -1,0 +1,6 @@
+defaults:
+  - data: bbc
+  - preprocessing: default
+  - _self_
+
+seed: 42
