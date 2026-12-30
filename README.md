@@ -34,7 +34,13 @@ Open <http://127.0.0.1:5000>. This step is optional: if the server is unreachabl
 uv run dvc repro
 ```
 
-After `dvc pull`, every stage matches `dvc.lock`, so this skips the work. Use `uv run dvc repro --force` to retrain everything from the raw data.
+After `dvc pull`, every stage already matches `dvc.lock`, so this skips all of them. **MLflow stays empty in that case**, because runs are only recorded when a stage executes.
+
+To retrain everything from the raw data and record the runs in MLflow:
+
+```bash
+uv run dvc repro --force
+```
 
 ## Run experiments
 
