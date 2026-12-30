@@ -1,6 +1,6 @@
 ---
 title: "An MLOps chain for document classification"
-subtitle: "USTH MLOps M2 2026 · [LASTNAME Firstname] · [Student ID]"
+subtitle: "USTH MLOps M2 2026 · TRAN Ngoc Thanh Binh · 2540037"
 date: "30 December 2026"
 lang: en
 ---
