@@ -1,0 +1,104 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
+      size: 5057493
+    - path: src/validate.py
+      hash: md5
+      md5: d5a3177403b024d3bc5bb95760724b71
+      size: 2039
+    params:
+      conf/data/bbc.yaml:
+        label_column: category
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        raw_path: data/raw/bbc-text.csv
+        text_column: text
+        validation_report: reports/validation.json
+    outs:
+    - path: reports/validation.json
+      hash: md5
+      md5: 8af21dd7c95972db6a9ef3034fecaf51
+      size: 81
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
+      size: 5057493
+    - path: reports/validation.json
+      hash: md5
+      md5: 8af21dd7c95972db6a9ef3034fecaf51
+      size: 81
+    - path: src/prepare.py
+      hash: md5
+      md5: 4822804a14ace0948eca9f8087a660b0
+      size: 1849
+    - path: src/text_cleaning.py
+      hash: md5
+      md5: f43478a5cd9737ccfe8a3f417e095ab7
+      size: 1377
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        label_column: category
+        processed_dir: data/processed
+        raw_path: data/raw/bbc-text.csv
+        test_size: 0.25
+        text_column: text
+        validation_size: 0.15
+      conf/preprocessing/default.yaml:
+        kept_stop_words:
+        - my
+        - haven't
+        - aren't
+        - can
+        - no
+        - why
+        - through
+        - herself
+        - she
+        - he
+        - himself
+        - you
+        - you're
+        - myself
+        - not
+        - here
+        - some
+        - do
+        - does
+        - did
+        - will
+        - don't
+        - doesn't
+        - didn't
+        - won't
+        - should
+        - should've
+        - couldn't
+        - mightn't
+        - mustn't
+        - shouldn't
+        - hadn't
+        - wasn't
+        - wouldn't
+        letters_only: false
+        min_token_length: 2
+        normalizer: lemma
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: d1ae13c1f8986cab3c9d906bcd772058.dir
+      size: 3561622
+      nfiles: 3

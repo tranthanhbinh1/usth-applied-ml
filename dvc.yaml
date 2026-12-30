@@ -1,0 +1,37 @@
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+      - data/raw/bbc-text.csv
+      - src/validate.py
+    params:
+      - conf/data/bbc.yaml:
+          - raw_path
+          - validation_report
+          - text_column
+          - label_column
+          - labels
+    outs:
+      - reports/validation.json:
+          cache: false
+
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - data/raw/bbc-text.csv
+      - reports/validation.json
+      - src/prepare.py
+      - src/text_cleaning.py
+    params:
+      - conf/config.yaml:
+          - seed
+      - conf/data/bbc.yaml:
+          - raw_path
+          - processed_dir
+          - text_column
+          - label_column
+          - test_size
+          - validation_size
+      - conf/preprocessing/default.yaml:
+    outs:
+      - data/processed
