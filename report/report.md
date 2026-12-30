@@ -1,6 +1,6 @@
 ---
 title: "An MLOps chain for document classification"
-subtitle: "USTH MLOps M2 2026 · [LASTNAME Firstname] · [Student ID]"
+subtitle: "USTH MLOps M2 2026 · TRAN Ngoc Thanh Binh · 2540037"
 date: "30 December 2026"
 lang: en
 ---
@@ -231,5 +231,3 @@ The lesson is that two matching runs are weak evidence: the second problem appea
 ### Conclusion
 
 The chain rebuilds from a clean copy, reruns only what changed, and links each result to its code and data. The most useful findings came from distrusting good results: a data version that seemed better was not, and a model that seemed reproducible was not. Both were found because repeating the work had become cheap, which is the main benefit of the chain.
-
-*AI assistance: Claude Code was used to develop the code, run the experiments and draft this report.*
