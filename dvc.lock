@@ -177,7 +177,7 @@ stages:
         - tech
         processed_dir: data/processed
       conf/model/logreg.yaml:
-        C: 2
+        C: 32
         implementation: classical_model
         max_iter: 1000
         name: logreg
@@ -189,7 +189,7 @@ stages:
     outs:
     - path: models/logreg
       hash: md5
-      md5: 02ac47e57406102237c181789023eab7.dir
+      md5: be6bdc5822c735273ddd132837f48a05.dir
       size: 11429499
       nfiles: 3
   train@naive_bayes:
@@ -237,7 +237,7 @@ stages:
         - tech
         processed_dir: data/processed
       conf/model/naive_bayes.yaml:
-        alpha: 1.0
+        alpha: 0.02
         implementation: classical_model
         name: naive_bayes
       conf/tracking/mlflow.yaml:
@@ -248,7 +248,7 @@ stages:
     outs:
     - path: models/naive_bayes
       hash: md5
-      md5: bca2c10cb55e7bb65d5f9b218ed397c9.dir
+      md5: 80a9e1bc5d02415fefe85fd3cc667cfa.dir
       size: 22857819
       nfiles: 3
   train@lstm:
@@ -302,12 +302,12 @@ stages:
         embedding_dropout: 0.5
         epochs: 25
         implementation: lstm_model
-        learning_rate: 0.001
+        learning_rate: 0.002
         max_tokens: 400
         name: lstm
         patience: 4
         pooling: max
-        units: 64
+        units: 128
         vocabulary_size: 15000
       conf/tracking/mlflow.yaml:
         experiment: bbc-news
@@ -317,8 +317,8 @@ stages:
     outs:
     - path: models/lstm
       hash: md5
-      md5: 06dbab5f04966a30c15cd083c776f630.dir
-      size: 48465387
+      md5: bc35c3ca1f77a80ea2be2599f3169849.dir
+      size: 51322349
       nfiles: 4
   evaluate@logreg:
     cmd: python src/evaluate.py model=logreg model_dir=models/logreg
@@ -335,7 +335,7 @@ stages:
       nfiles: 3
     - path: models/logreg
       hash: md5
-      md5: 02ac47e57406102237c181789023eab7.dir
+      md5: be6bdc5822c735273ddd132837f48a05.dir
       size: 11429499
       nfiles: 3
     - path: src/classical_model.py
@@ -370,7 +370,7 @@ stages:
         - tech
         processed_dir: data/processed
       conf/model/logreg.yaml:
-        C: 2
+        C: 32
         implementation: classical_model
         max_iter: 1000
         name: logreg
@@ -394,7 +394,7 @@ stages:
       size: 685386
     - path: metrics/logreg.json
       hash: md5
-      md5: dd4942b24543eded4f79d4d5d1f57f62
+      md5: 5cfbfb69adebd329066a0ca7252613cf
       size: 145
   evaluate@naive_bayes:
     cmd: python src/evaluate.py model=naive_bayes model_dir=models/naive_bayes
@@ -411,7 +411,7 @@ stages:
       nfiles: 3
     - path: models/naive_bayes
       hash: md5
-      md5: bca2c10cb55e7bb65d5f9b218ed397c9.dir
+      md5: 80a9e1bc5d02415fefe85fd3cc667cfa.dir
       size: 22857819
       nfiles: 3
     - path: src/classical_model.py
@@ -446,7 +446,7 @@ stages:
         - tech
         processed_dir: data/processed
       conf/model/naive_bayes.yaml:
-        alpha: 1.0
+        alpha: 0.02
         implementation: classical_model
         name: naive_bayes
       conf/tracking/mlflow.yaml:
@@ -457,19 +457,19 @@ stages:
     outs:
     - path: evaluation/naive_bayes/confusion_matrix.png
       hash: md5
-      md5: 94a92b7286c88e1f72e1b3e655e7fb73
-      size: 46728
+      md5: 077643bbf210c3e4baafbb588a2350bd
+      size: 46882
     - path: evaluation/naive_bayes/errors.csv
       hash: md5
-      md5: 412dbe34f4e8b4ae5792a5d9bdbaea8e
-      size: 27226
+      md5: 036fe4f006b4a8ef44afb41f869dd1d0
+      size: 17728
     - path: evaluation/naive_bayes/word_clouds.png
       hash: md5
-      md5: 46251ccb98337e604373ed4c2c18176a
-      size: 669149
+      md5: 8e7f9d626243bf4fbd97ca9ccbd737a6
+      size: 681372
     - path: metrics/naive_bayes.json
       hash: md5
-      md5: 4853f56e373410e933ed30328635a9e7
+      md5: e96887ec706f95aa6afe0dbda5f24ffb
       size: 145
   evaluate@lstm:
     cmd: python src/evaluate.py model=lstm model_dir=models/lstm
@@ -485,8 +485,8 @@ stages:
       size: 2177008
     - path: models/lstm
       hash: md5
-      md5: 06dbab5f04966a30c15cd083c776f630.dir
-      size: 48465387
+      md5: bc35c3ca1f77a80ea2be2599f3169849.dir
+      size: 51322349
       nfiles: 4
     - path: src/evaluate.py
       hash: md5
@@ -527,12 +527,12 @@ stages:
         embedding_dropout: 0.5
         epochs: 25
         implementation: lstm_model
-        learning_rate: 0.001
+        learning_rate: 0.002
         max_tokens: 400
         name: lstm
         patience: 4
         pooling: max
-        units: 64
+        units: 128
         vocabulary_size: 15000
       conf/tracking/mlflow.yaml:
         experiment: bbc-news
@@ -542,17 +542,17 @@ stages:
     outs:
     - path: evaluation/lstm/confusion_matrix.png
       hash: md5
-      md5: 75fd1e2eceba00fc66a688ba6d6f1712
-      size: 46741
+      md5: 32d0f1f8a88ef49d0cf1d439e3f372f1
+      size: 46630
     - path: evaluation/lstm/errors.csv
       hash: md5
-      md5: f7c6be27191b47b92a83c7974e30e40d
-      size: 31103
+      md5: 8db70cb5ef4b46fbca29ecfb8c34ba43
+      size: 22823
     - path: evaluation/lstm/word_clouds.png
       hash: md5
-      md5: d20a61ab093cf057417dff27cca09222
-      size: 680832
+      md5: 7bb237ac6eff57cd497998b96f7ba914
+      size: 680538
     - path: metrics/lstm.json
       hash: md5
-      md5: 02492e507e6e9a3f32923f232eb3bbf9
+      md5: 162b3598e25e849d203890400b7144db
       size: 145
