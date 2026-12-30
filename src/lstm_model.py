@@ -9,6 +9,7 @@ import keras
 import mlflow
 import numpy as np
 import pandas as pd
+import tensorflow as tf
 from omegaconf import DictConfig
 
 from splits import load_split
@@ -70,6 +71,7 @@ def predict(network: keras.Model, encoded: np.ndarray, labels: list[str]) -> np.
 
 def fit(cfg: DictConfig, model_dir: Path) -> np.ndarray:
     keras.utils.set_random_seed(cfg.seed)
+    tf.config.experimental.enable_op_determinism()
     labels = list(cfg.data.labels)
     train = load_split(cfg.data.processed_dir, "train")
     validation = load_split(cfg.data.processed_dir, "validation")
