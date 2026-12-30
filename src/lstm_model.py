@@ -34,13 +34,14 @@ def encode(texts: Iterable[str], vocabulary: dict[str, int], max_tokens: int) ->
 
 
 def build_recurrent_layers(units: int, pooling: str) -> list[keras.layers.Layer]:
+    """Avoid Keras' default orthogonal initializer: its QR step varies between processes."""
+    lstm = keras.layers.LSTM(
+        units, recurrent_initializer="glorot_uniform", return_sequences=pooling == "max"
+    )
     if pooling == "last":
-        return [keras.layers.Bidirectional(keras.layers.LSTM(units))]
+        return [keras.layers.Bidirectional(lstm)]
     if pooling == "max":
-        return [
-            keras.layers.Bidirectional(keras.layers.LSTM(units, return_sequences=True)),
-            keras.layers.GlobalMaxPooling1D(),
-        ]
+        return [keras.layers.Bidirectional(lstm), keras.layers.GlobalMaxPooling1D()]
     raise ValueError(f"Unknown pooling: {pooling}")
 
 
