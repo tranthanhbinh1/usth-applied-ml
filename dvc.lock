@@ -265,8 +265,8 @@ stages:
       size: 2259637
     - path: src/lstm_model.py
       hash: md5
-      md5: e3dfbe84b6ad9a2e1df7051f1977a3bd
-      size: 4341
+      md5: d4407dc231b19e5d305d605cfc7329fd
+      size: 4416
     - path: src/reporting.py
       hash: md5
       md5: e76c9a5d14b607978a825c46360b8ed9
@@ -317,7 +317,7 @@ stages:
     outs:
     - path: models/lstm
       hash: md5
-      md5: d6d2a00084f1eb021c05099fbc301094.dir
+      md5: b67dfbff3851b14eaa932d69ea357bea.dir
       size: 48465490
       nfiles: 4
   evaluate@logreg:
@@ -485,7 +485,7 @@ stages:
       size: 2259637
     - path: models/lstm
       hash: md5
-      md5: d6d2a00084f1eb021c05099fbc301094.dir
+      md5: b67dfbff3851b14eaa932d69ea357bea.dir
       size: 48465490
       nfiles: 4
     - path: src/evaluate.py
@@ -494,8 +494,8 @@ stages:
       size: 1602
     - path: src/lstm_model.py
       hash: md5
-      md5: e3dfbe84b6ad9a2e1df7051f1977a3bd
-      size: 4341
+      md5: d4407dc231b19e5d305d605cfc7329fd
+      size: 4416
     - path: src/reporting.py
       hash: md5
       md5: e76c9a5d14b607978a825c46360b8ed9
@@ -542,17 +542,17 @@ stages:
     outs:
     - path: evaluation/lstm/confusion_matrix.png
       hash: md5
-      md5: 52399817f278bd7ba0d8ba53597f6e75
-      size: 45088
+      md5: 7724d35614be1d8eb8c98498188d62a7
+      size: 45911
     - path: evaluation/lstm/errors.csv
       hash: md5
-      md5: a9da5a9e5eebb7ba18f979899f95922d
-      size: 59524
+      md5: 54ff9beb97ce1bdad22d65d3348e1cda
+      size: 71342
     - path: evaluation/lstm/word_clouds.png
       hash: md5
-      md5: 9a6d785717c40e79bc4edbb050bac6f0
-      size: 677860
+      md5: 34bad930e2c7f8f8ccd02aa8b0605902
+      size: 677972
     - path: metrics/lstm.json
       hash: md5
-      md5: ad3a2639987c27b3e0d8b0a9c944b0c8
-      size: 144
+      md5: 6330e62fd11a133b523ad844a9d70924
+      size: 145
