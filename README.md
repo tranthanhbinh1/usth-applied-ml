@@ -62,6 +62,15 @@ uv run dvc metrics show
 
 The first two train on the current features and save under `outputs/` or `multirun/`. They never overwrite the pipeline's models.
 
+To rerun every experiment in the report (about 20 minutes), start MLflow, then:
+
+```bash
+scripts/run_experiments.sh
+uv run dvc exp show --only-changed
+```
+
+`src/repeat_splits.py` scores a classical model over 10 random splits. Its runs are in the `bbc-news-repeated-splits` MLflow experiment.
+
 ## Tests
 
 ```bash

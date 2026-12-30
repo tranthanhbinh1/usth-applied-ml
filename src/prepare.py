@@ -22,8 +22,7 @@ def split_articles(
     return {"train": train, "validation": validation, "test": test}
 
 
-@hydra.main(version_base="1.3", config_path="../conf", config_name="config")
-def main(cfg: DictConfig) -> None:
+def load_clean_articles(cfg: DictConfig) -> pd.DataFrame:
     clean = partial(
         clean_text,
         letters_only=cfg.preprocessing.letters_only,
@@ -32,11 +31,15 @@ def main(cfg: DictConfig) -> None:
         normalize=load_normalizer(cfg.preprocessing.normalizer),
     )
     raw = pd.read_csv(cfg.data.raw_path)
-    articles = pd.DataFrame(
+    return pd.DataFrame(
         {"text": raw[cfg.data.text_column].map(clean), "label": raw[cfg.data.label_column]}
     )
+
+
+@hydra.main(version_base="1.3", config_path="../conf", config_name="config")
+def main(cfg: DictConfig) -> None:
     splits = split_articles(
-        articles,
+        load_clean_articles(cfg),
         test_size=cfg.data.test_size,
         validation_size=cfg.data.validation_size,
         seed=cfg.seed,
