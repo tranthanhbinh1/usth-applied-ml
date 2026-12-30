@@ -41,8 +41,8 @@ stages:
       size: 80
     - path: src/prepare.py
       hash: md5
-      md5: 4822804a14ace0948eca9f8087a660b0
-      size: 1849
+      md5: ef521341a9c255f0b994629bb27c0a06
+      size: 1921
     - path: src/text_cleaning.py
       hash: md5
       md5: f43478a5cd9737ccfe8a3f417e095ab7
