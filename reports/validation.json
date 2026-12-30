@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "rows": 2225,
-  "duplicated_texts": 99,
+  "rows": 2124,
+  "duplicated_texts": 0,
   "failures": []
 }
