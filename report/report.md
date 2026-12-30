@@ -183,7 +183,7 @@ The LSTM makes about twice as many errors as Logistic Regression and takes over 
 <figure><img src="../evaluation/lstm/confusion_matrix.png"><figcaption>LSTM, test set</figcaption></figure>
 </div>
 
-Business is involved in most errors: it is the true or predicted topic in 5 of the 8 Logistic Regression errors and 10 of the 17 LSTM errors. Business articles are often *about* companies in another field.
+Business is involved in most errors: it is the true or predicted topic in 5 of the 8 Logistic Regression errors and 10 of the 17 LSTM errors. Business articles are often about companies active in another topic, such as technology.
 
 Four articles are misclassified by all three models, and each belongs to two topics:
 
@@ -194,20 +194,18 @@ Four articles are misclassified by all three models, and each belongs to two top
 | BBC wins interactive Bafta awards | tech | entertainment |
 | Card fraudsters move to the web | business | tech |
 
-These are weaknesses of the task as much as of the models. A single label cannot describe them, so more tuning is unlikely to help. A second label or a confidence threshold with human review would.
+These are weaknesses of the task as much as of the models. A single label cannot describe them, so more tuning is unlikely to help. A second label or human review of uncertain cases would.
 
-![Word clouds of the test articles, grouped by the topic Logistic Regression predicted. Words such as "said" and "will" dominate every topic, which shows why TF-IDF weighting is needed.](../evaluation/logreg/word_clouds.png)
+![Word clouds of the test articles, grouped by the topic Logistic Regression predicted. "Said" and "will" are prominent in every topic ("will" is on the original script's list of stop words to keep), which shows why TF-IDF weighting is needed.](../evaluation/logreg/word_clouds.png)
 
 ### Limits of the chain: reproducibility had to be earned
 
 Fixing the seed was not enough. The same code, data and seed gave LSTM test accuracies of 91.0% and 93.7%. There were two separate causes:
 
 1. **MLflow's telemetry.** A background thread draws one number from Python's global random generator at an unpredictable moment. If this happens between setting the seed and building the network, all initial weights change. Telemetry is now disabled in the Hydra configuration.
-2. **Weight initialisation.** I first believed the problem solved, because two full runs matched. A later rebuild from a clean copy did not. Keras initialises recurrent weights with a QR decomposition whose last digit varied between processes. Only a difference of 0.0000001, but training amplifies it. Another standard initialiser (Glorot) avoids the calculation.
+2. **Weight initialisation.** I first believed the problem solved, because two full runs matched. A later rebuild from a clean copy did not. Keras initialises recurrent weights with a QR decomposition whose last digit varied between processes. The difference is only about 0.0000001, but training amplifies it. Another standard initialiser (Glorot) avoids the calculation.
 
-After the second fix, 40 of 40 process starts gave identical weights, 12 of 12 short trainings matched, and all four sweep settings gave identical weights when trained twice. This was verified on one machine only. A different processor may still give slightly different LSTM scores. The tag `baseline-reproducible` predates the second fix, so its LSTM result is not fully reproducible.
-
-The lesson is that two matching runs are weak evidence: the second problem appeared in about 1 short run in 12.
+After the second fix, 40 of 40 process starts gave identical weights, 12 of 12 short trainings matched, and all four sweep settings gave identical weights when trained twice. This was verified on one machine only. A different processor may still give slightly different LSTM scores. The tag `baseline-reproducible` predates the second fix, so its LSTM result is not fully reproducible. The lesson is that two matching runs are weak evidence: the second problem appeared in about 1 short run in 12.
 
 ## 7. Critical review
 
@@ -215,10 +213,10 @@ The lesson is that two matching runs are weak evidence: the second problem appea
 
 - **The data is old and closed.** The articles date from the mid-2000s. New names and subjects would be unknown words, and quality would fall without any alert.
 - **The validation gate checks form, not meaning.** It catches an unknown label but not a wrong one, a change of language or a shift in topic proportions.
-- **There is no "none of these" answer.** An article about health would still receive one of the five topics.
+- **There is no "none of these" answer.** A health article would still receive one of the five topics.
 - **Storage is local.** The DVC remote is a folder and MLflow uses a SQLite file with absolute paths. Neither suits a team, and the MLflow history cannot simply be copied to another machine.
 - **There is no serving layer.** The chain ends with a stored model. Preprocessing would have to be packaged with it, or training and serving could drift apart.
-- **The test set is not fully independent.** Test scores were never used to choose a setting, but the 10 random splits used to tune the classical models draw from all articles, including those in the final test set. The final scores may therefore be slightly optimistic. A sample set aside from the start would be cleaner.
+- **The test set is not fully independent.** Test scores were never used to choose a setting, but the 10 random splits used to tune the classical models draw from all articles, including those in the final test set. The final scores may be slightly optimistic. A sample set aside from the start would be cleaner.
 
 ### What I would add next, in order
 
