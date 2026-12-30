@@ -1,0 +1,15 @@
+defaults:
+  - data: bbc
+  - preprocessing: default
+  - features: tfidf
+  - model: logreg
+  - tracking: mlflow
+  - _self_
+
+seed: 42
+model_dir: ${hydra:runtime.output_dir}/model
+
+hydra:
+  job:
+    env_set:
+      MLFLOW_DISABLE_TELEMETRY: "true"

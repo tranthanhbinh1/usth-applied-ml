@@ -1,0 +1,9 @@
+defaults:
+  - config
+  - _self_
+
+repeats: 10
+parallel_jobs: 5
+
+tracking:
+  experiment: bbc-news-repeated-splits

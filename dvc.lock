@@ -1,0 +1,558 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: b4d650461313850a9174855d5d31afac
+      size: 4827834
+    - path: src/validate.py
+      hash: md5
+      md5: d5a3177403b024d3bc5bb95760724b71
+      size: 2039
+    params:
+      conf/data/bbc.yaml:
+        label_column: category
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        raw_path: data/raw/bbc-text.csv
+        text_column: text
+        validation_report: reports/validation.json
+    outs:
+    - path: reports/validation.json
+      hash: md5
+      md5: c1b5fae79fc018dce3b28460493d489c
+      size: 80
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: b4d650461313850a9174855d5d31afac
+      size: 4827834
+    - path: reports/validation.json
+      hash: md5
+      md5: c1b5fae79fc018dce3b28460493d489c
+      size: 80
+    - path: src/prepare.py
+      hash: md5
+      md5: ef521341a9c255f0b994629bb27c0a06
+      size: 1921
+    - path: src/text_cleaning.py
+      hash: md5
+      md5: f43478a5cd9737ccfe8a3f417e095ab7
+      size: 1377
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        label_column: category
+        processed_dir: data/processed
+        raw_path: data/raw/bbc-text.csv
+        test_size: 0.25
+        text_column: text
+        validation_size: 0.15
+      conf/preprocessing/default.yaml:
+        kept_stop_words:
+        - my
+        - haven't
+        - aren't
+        - can
+        - no
+        - why
+        - through
+        - herself
+        - she
+        - he
+        - himself
+        - you
+        - you're
+        - myself
+        - not
+        - here
+        - some
+        - do
+        - does
+        - did
+        - will
+        - don't
+        - doesn't
+        - didn't
+        - won't
+        - should
+        - should've
+        - couldn't
+        - mightn't
+        - mustn't
+        - shouldn't
+        - hadn't
+        - wasn't
+        - wouldn't
+        letters_only: false
+        min_token_length: 2
+        normalizer: lemma
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+  features:
+    cmd: python src/features.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+    - path: src/features.py
+      hash: md5
+      md5: 964d096ff5f9d5329c72b62729f3588c
+      size: 1322
+    - path: src/splits.py
+      hash: md5
+      md5: 83609b4574d72f8fef5e071b8622c7ad
+      size: 331
+    params:
+      conf/data/bbc.yaml:
+        processed_dir: data/processed
+      conf/features/tfidf.yaml:
+        min_df: 1
+        ngram_max: 2
+        output_dir: data/features
+        sublinear_tf: true
+    outs:
+    - path: data/features
+      hash: md5
+      md5: 80576922cbfaa68514bbe98d00497312.dir
+      size: 30642257
+      nfiles: 2
+  train@logreg:
+    cmd: python src/train.py model=logreg model_dir=models/logreg
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 80576922cbfaa68514bbe98d00497312.dir
+      size: 30642257
+      nfiles: 2
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+    - path: src/classical_model.py
+      hash: md5
+      md5: 5a5f4e694908d717cd0fd865fceef483
+      size: 1976
+    - path: src/reporting.py
+      hash: md5
+      md5: e76c9a5d14b607978a825c46360b8ed9
+      size: 2271
+    - path: src/splits.py
+      hash: md5
+      md5: 83609b4574d72f8fef5e071b8622c7ad
+      size: 331
+    - path: src/tracking.py
+      hash: md5
+      md5: a428ca5e8f258f625fa73ec2315da925
+      size: 3305
+    - path: src/train.py
+      hash: md5
+      md5: fb2f362d9bdf5793a9c60ed698060dee
+      size: 1605
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        processed_dir: data/processed
+      conf/model/logreg.yaml:
+        C: 32
+        implementation: classical_model
+        max_iter: 1000
+        name: logreg
+      conf/tracking/mlflow.yaml:
+        experiment: bbc-news
+        fallback_uri: sqlite:///mlflow.db
+        timeout_seconds: 2
+        uri: ${oc.env:MLFLOW_TRACKING_URI,"http://127.0.0.1:5000"}
+    outs:
+    - path: models/logreg
+      hash: md5
+      md5: be6bdc5822c735273ddd132837f48a05.dir
+      size: 11429499
+      nfiles: 3
+  train@naive_bayes:
+    cmd: python src/train.py model=naive_bayes model_dir=models/naive_bayes
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 80576922cbfaa68514bbe98d00497312.dir
+      size: 30642257
+      nfiles: 2
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+    - path: src/classical_model.py
+      hash: md5
+      md5: 5a5f4e694908d717cd0fd865fceef483
+      size: 1976
+    - path: src/reporting.py
+      hash: md5
+      md5: e76c9a5d14b607978a825c46360b8ed9
+      size: 2271
+    - path: src/splits.py
+      hash: md5
+      md5: 83609b4574d72f8fef5e071b8622c7ad
+      size: 331
+    - path: src/tracking.py
+      hash: md5
+      md5: a428ca5e8f258f625fa73ec2315da925
+      size: 3305
+    - path: src/train.py
+      hash: md5
+      md5: fb2f362d9bdf5793a9c60ed698060dee
+      size: 1605
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        processed_dir: data/processed
+      conf/model/naive_bayes.yaml:
+        alpha: 0.02
+        implementation: classical_model
+        name: naive_bayes
+      conf/tracking/mlflow.yaml:
+        experiment: bbc-news
+        fallback_uri: sqlite:///mlflow.db
+        timeout_seconds: 2
+        uri: ${oc.env:MLFLOW_TRACKING_URI,"http://127.0.0.1:5000"}
+    outs:
+    - path: models/naive_bayes
+      hash: md5
+      md5: 80a9e1bc5d02415fefe85fd3cc667cfa.dir
+      size: 22857819
+      nfiles: 3
+  train@lstm:
+    cmd: python src/train.py model=lstm model_dir=models/lstm
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 3cd49b52143e5d5023ed56a84423adbe
+      size: 2177008
+    - path: src/lstm_model.py
+      hash: md5
+      md5: 2e40a6bd293662889a389c26ae7770b6
+      size: 4536
+    - path: src/reporting.py
+      hash: md5
+      md5: e76c9a5d14b607978a825c46360b8ed9
+      size: 2271
+    - path: src/splits.py
+      hash: md5
+      md5: 83609b4574d72f8fef5e071b8622c7ad
+      size: 331
+    - path: src/tracking.py
+      hash: md5
+      md5: a428ca5e8f258f625fa73ec2315da925
+      size: 3305
+    - path: src/train.py
+      hash: md5
+      md5: fb2f362d9bdf5793a9c60ed698060dee
+      size: 1605
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        processed_dir: data/processed
+      conf/model/lstm.yaml:
+        batch_size: 50
+        dense_units: 64
+        dropout: 0.5
+        embedding_dim: 256
+        embedding_dropout: 0.5
+        epochs: 25
+        implementation: lstm_model
+        learning_rate: 0.002
+        max_tokens: 400
+        name: lstm
+        patience: 4
+        pooling: max
+        units: 128
+        vocabulary_size: 15000
+      conf/tracking/mlflow.yaml:
+        experiment: bbc-news
+        fallback_uri: sqlite:///mlflow.db
+        timeout_seconds: 2
+        uri: ${oc.env:MLFLOW_TRACKING_URI,"http://127.0.0.1:5000"}
+    outs:
+    - path: models/lstm
+      hash: md5
+      md5: 2c16848d8d3979194c9b1e24fe5c383c.dir
+      size: 51322411
+      nfiles: 4
+  evaluate@logreg:
+    cmd: python src/evaluate.py model=logreg model_dir=models/logreg
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 80576922cbfaa68514bbe98d00497312.dir
+      size: 30642257
+      nfiles: 2
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+    - path: models/logreg
+      hash: md5
+      md5: be6bdc5822c735273ddd132837f48a05.dir
+      size: 11429499
+      nfiles: 3
+    - path: src/classical_model.py
+      hash: md5
+      md5: 5a5f4e694908d717cd0fd865fceef483
+      size: 1976
+    - path: src/evaluate.py
+      hash: md5
+      md5: 19ca9e236a7705e987f5655c154eae5a
+      size: 1602
+    - path: src/reporting.py
+      hash: md5
+      md5: e76c9a5d14b607978a825c46360b8ed9
+      size: 2271
+    - path: src/splits.py
+      hash: md5
+      md5: 83609b4574d72f8fef5e071b8622c7ad
+      size: 331
+    - path: src/tracking.py
+      hash: md5
+      md5: a428ca5e8f258f625fa73ec2315da925
+      size: 3305
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        processed_dir: data/processed
+      conf/model/logreg.yaml:
+        C: 32
+        implementation: classical_model
+        max_iter: 1000
+        name: logreg
+      conf/tracking/mlflow.yaml:
+        experiment: bbc-news
+        fallback_uri: sqlite:///mlflow.db
+        timeout_seconds: 2
+        uri: ${oc.env:MLFLOW_TRACKING_URI,"http://127.0.0.1:5000"}
+    outs:
+    - path: evaluation/logreg/confusion_matrix.png
+      hash: md5
+      md5: e831df936b5dcef334f1f15ccf1f5717
+      size: 46174
+    - path: evaluation/logreg/errors.csv
+      hash: md5
+      md5: 1a6a26212bf5b0f31c50199871367eaf
+      size: 12017
+    - path: evaluation/logreg/word_clouds.png
+      hash: md5
+      md5: 110afcedec4e3a378956d09e42693b9f
+      size: 685386
+    - path: metrics/logreg.json
+      hash: md5
+      md5: 5cfbfb69adebd329066a0ca7252613cf
+      size: 145
+  evaluate@naive_bayes:
+    cmd: python src/evaluate.py model=naive_bayes model_dir=models/naive_bayes
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 80576922cbfaa68514bbe98d00497312.dir
+      size: 30642257
+      nfiles: 2
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+    - path: models/naive_bayes
+      hash: md5
+      md5: 80a9e1bc5d02415fefe85fd3cc667cfa.dir
+      size: 22857819
+      nfiles: 3
+    - path: src/classical_model.py
+      hash: md5
+      md5: 5a5f4e694908d717cd0fd865fceef483
+      size: 1976
+    - path: src/evaluate.py
+      hash: md5
+      md5: 19ca9e236a7705e987f5655c154eae5a
+      size: 1602
+    - path: src/reporting.py
+      hash: md5
+      md5: e76c9a5d14b607978a825c46360b8ed9
+      size: 2271
+    - path: src/splits.py
+      hash: md5
+      md5: 83609b4574d72f8fef5e071b8622c7ad
+      size: 331
+    - path: src/tracking.py
+      hash: md5
+      md5: a428ca5e8f258f625fa73ec2315da925
+      size: 3305
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        processed_dir: data/processed
+      conf/model/naive_bayes.yaml:
+        alpha: 0.02
+        implementation: classical_model
+        name: naive_bayes
+      conf/tracking/mlflow.yaml:
+        experiment: bbc-news
+        fallback_uri: sqlite:///mlflow.db
+        timeout_seconds: 2
+        uri: ${oc.env:MLFLOW_TRACKING_URI,"http://127.0.0.1:5000"}
+    outs:
+    - path: evaluation/naive_bayes/confusion_matrix.png
+      hash: md5
+      md5: 077643bbf210c3e4baafbb588a2350bd
+      size: 46882
+    - path: evaluation/naive_bayes/errors.csv
+      hash: md5
+      md5: 036fe4f006b4a8ef44afb41f869dd1d0
+      size: 17728
+    - path: evaluation/naive_bayes/word_clouds.png
+      hash: md5
+      md5: 8e7f9d626243bf4fbd97ca9ccbd737a6
+      size: 681372
+    - path: metrics/naive_bayes.json
+      hash: md5
+      md5: e96887ec706f95aa6afe0dbda5f24ffb
+      size: 145
+  evaluate@lstm:
+    cmd: python src/evaluate.py model=lstm model_dir=models/lstm
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 7707d553ce8b8cff99fc648838bbd29f.dir
+      size: 3398838
+      nfiles: 3
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 3cd49b52143e5d5023ed56a84423adbe
+      size: 2177008
+    - path: models/lstm
+      hash: md5
+      md5: 2c16848d8d3979194c9b1e24fe5c383c.dir
+      size: 51322411
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: 19ca9e236a7705e987f5655c154eae5a
+      size: 1602
+    - path: src/lstm_model.py
+      hash: md5
+      md5: 2e40a6bd293662889a389c26ae7770b6
+      size: 4536
+    - path: src/reporting.py
+      hash: md5
+      md5: e76c9a5d14b607978a825c46360b8ed9
+      size: 2271
+    - path: src/splits.py
+      hash: md5
+      md5: 83609b4574d72f8fef5e071b8622c7ad
+      size: 331
+    - path: src/tracking.py
+      hash: md5
+      md5: a428ca5e8f258f625fa73ec2315da925
+      size: 3305
+    params:
+      conf/config.yaml:
+        seed: 42
+      conf/data/bbc.yaml:
+        labels:
+        - business
+        - entertainment
+        - politics
+        - sport
+        - tech
+        processed_dir: data/processed
+      conf/model/lstm.yaml:
+        batch_size: 50
+        dense_units: 64
+        dropout: 0.5
+        embedding_dim: 256
+        embedding_dropout: 0.5
+        epochs: 25
+        implementation: lstm_model
+        learning_rate: 0.002
+        max_tokens: 400
+        name: lstm
+        patience: 4
+        pooling: max
+        units: 128
+        vocabulary_size: 15000
+      conf/tracking/mlflow.yaml:
+        experiment: bbc-news
+        fallback_uri: sqlite:///mlflow.db
+        timeout_seconds: 2
+        uri: ${oc.env:MLFLOW_TRACKING_URI,"http://127.0.0.1:5000"}
+    outs:
+    - path: evaluation/lstm/confusion_matrix.png
+      hash: md5
+      md5: cfda1c8bbfa06ccc7c4b01b44ed55f19
+      size: 46161
+    - path: evaluation/lstm/errors.csv
+      hash: md5
+      md5: d79b3271c4e5113c8edbaafb283a69e8
+      size: 29324
+    - path: evaluation/lstm/word_clouds.png
+      hash: md5
+      md5: d0880a676bf9aea49470da7b5b190f0e
+      size: 673145
+    - path: metrics/lstm.json
+      hash: md5
+      md5: 46f477c2bd46878106f860681eaa4cb7
+      size: 145

@@ -1,0 +1,10 @@
+{
+  "validation": {
+    "accuracy": 0.966527,
+    "macro_f1": 0.966356
+  },
+  "test": {
+    "accuracy": 0.967985,
+    "macro_f1": 0.965681
+  }
+}

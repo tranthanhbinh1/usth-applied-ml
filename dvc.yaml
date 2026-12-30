@@ -1,0 +1,112 @@
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+      - data/raw/bbc-text.csv
+      - src/validate.py
+    params:
+      - conf/data/bbc.yaml:
+          - raw_path
+          - validation_report
+          - text_column
+          - label_column
+          - labels
+    outs:
+      - reports/validation.json:
+          cache: false
+
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - data/raw/bbc-text.csv
+      - reports/validation.json
+      - src/prepare.py
+      - src/text_cleaning.py
+    params:
+      - conf/config.yaml:
+          - seed
+      - conf/data/bbc.yaml:
+          - raw_path
+          - processed_dir
+          - text_column
+          - label_column
+          - test_size
+          - validation_size
+      - conf/preprocessing/default.yaml:
+    outs:
+      - data/processed
+
+  features:
+    cmd: python src/features.py
+    deps:
+      - data/processed
+      - src/features.py
+      - src/splits.py
+    params:
+      - conf/data/bbc.yaml:
+          - processed_dir
+      - conf/features/tfidf.yaml:
+    outs:
+      - data/features
+
+  train:
+    foreach: &models
+      logreg:
+        inputs: data/features
+        implementation: classical_model
+      naive_bayes:
+        inputs: data/features
+        implementation: classical_model
+      lstm:
+        inputs: data/processed/train.csv
+        implementation: lstm_model
+    do:
+      cmd: python src/train.py model=${key} model_dir=models/${key}
+      deps:
+        - ${item.inputs}
+        - data/processed
+        - src/train.py
+        - src/${item.implementation}.py
+        - src/reporting.py
+        - src/splits.py
+        - src/tracking.py
+      params:
+        - conf/config.yaml:
+            - seed
+        - conf/data/bbc.yaml:
+            - processed_dir
+            - labels
+        - conf/tracking/mlflow.yaml:
+        - conf/model/${key}.yaml:
+      outs:
+        - models/${key}
+
+  evaluate:
+    foreach: *models
+    do:
+      cmd: python src/evaluate.py model=${key} model_dir=models/${key}
+      deps:
+        - ${item.inputs}
+        - data/processed
+        - models/${key}
+        - src/evaluate.py
+        - src/${item.implementation}.py
+        - src/reporting.py
+        - src/splits.py
+        - src/tracking.py
+      params:
+        - conf/config.yaml:
+            - seed
+        - conf/data/bbc.yaml:
+            - processed_dir
+            - labels
+        - conf/tracking/mlflow.yaml:
+        - conf/model/${key}.yaml:
+      metrics:
+        - metrics/${key}.json:
+            cache: false
+      plots:
+        - evaluation/${key}/confusion_matrix.png
+        - evaluation/${key}/word_clouds.png
+      outs:
+        - evaluation/${key}/errors.csv

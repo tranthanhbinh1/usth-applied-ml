@@ -1,0 +1,4 @@
+name: logreg
+implementation: classical_model
+C: 32
+max_iter: 1000

@@ -1,0 +1,4 @@
+experiment: bbc-news
+uri: ${oc.env:MLFLOW_TRACKING_URI,"http://127.0.0.1:5000"}
+fallback_uri: sqlite:///mlflow.db
+timeout_seconds: 2

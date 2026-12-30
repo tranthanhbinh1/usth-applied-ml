@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<g stroke-width="1.5">
+<rect x="20" y="15" width="860" height="58" rx="8" fill="#eef2ff" stroke="#6366f1"/>
+<rect x="20" y="125" width="860" height="130" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<rect x="20" y="305" width="410" height="58" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+<rect x="470" y="305" width="410" height="58" rx="8" fill="#fff7ed" stroke="#f97316"/>
+<rect x="20" y="383" width="860" height="36" rx="8" fill="#f1f5f9" stroke="#475569"/>
+<g fill="#ffffff" stroke="#475569">
+<rect x="40" y="165" width="120" height="70" rx="6"/><rect x="215" y="165" width="120" height="70" rx="6"/><rect x="390" y="165" width="120" height="70" rx="6"/><rect x="565" y="165" width="120" height="70" rx="6"/><rect x="740" y="165" width="120" height="70" rx="6"/></g></g>
+<g fill="#0f172a">
+<text x="36" y="39" font-weight="bold">Hydra: conf/</text><text x="36" y="60">seed, data, preprocessing, TF-IDF, tracking, one file per model</text>
+<text x="36" y="148" font-weight="bold">DVC pipeline: dvc.yaml</text>
+<g text-anchor="middle"><g font-weight="bold"><text x="100" y="192">validate</text><text x="275" y="192">prepare</text><text x="450" y="192">features</text><text x="625" y="192">train</text><text x="800" y="192">evaluate</text></g>
+<g font-size="12"><text x="100" y="214">Pandera gate</text><text x="275" y="214">clean, split</text><text x="450" y="214">TF-IDF</text><text x="625" y="214">3 models</text><text x="800" y="214">test scores, plots</text></g></g>
+<text x="36" y="329" font-weight="bold">DVC remote</text><text x="36" y="350">raw data v1 and v2, splits, features, models</text>
+<text x="486" y="329" font-weight="bold">MLflow</text><text x="486" y="350">parameters, metrics, figures, models, tags</text>
+<text x="36" y="406"><tspan font-weight="bold">Git:</tspan> code, conf/, dvc.yaml, dvc.lock, .dvc pointers. One commit identifies code, configuration and data.</text></g>
+<g stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)">
+<path d="M450 73V123"/><path d="M160 200H213"/><path d="M335 200H388"/><path d="M510 200H563"/><path d="M685 200H738"/><path d="M275 235V303" marker-start="url(#a)"/><path d="M625 235V303"/><path d="M800 235V303"/></g>
+<text x="462" y="103" fill="#475569" font-size="12">keys listed under params</text><text x="287" y="284" fill="#475569" font-size="12">push, pull</text><text x="637" y="284" fill="#475569" font-size="12">one run per model</text>
+</svg>

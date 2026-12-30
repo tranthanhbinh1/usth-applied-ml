@@ -1,0 +1,3 @@
+name: naive_bayes
+implementation: classical_model
+alpha: 0.02
